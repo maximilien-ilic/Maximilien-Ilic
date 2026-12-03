@@ -1,6 +1,12 @@
 <div align="center">
 
-![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1000&color=1793D1&center=true&vCenter=true&width=500&lines=Hi%2C+I'm+Maximilien+%F0%9F%91%8B;Full+Stack+Developer;Backend+%C2%B7+Cybersecurity+%C2%B7+DevSecOps;sudo+pacman+-S+motivation)
+<img src="./assets/ticker.svg" alt="$MAXIMILIEN-ILIC: price = contributions in the last 30 days" width="840">
+
+<sub>Not financial advice: the price is my contributions in the last 30 days.</sub>
+
+<img src="./assets/profile.svg" alt="Company profile" width="840">
+
+![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=BE1E4C&center=true&vCenter=true&width=500&lines=Full+Stack+Developer;Backend+%C2%B7+Cybersecurity+%C2%B7+DevSecOps;sudo+pacman+-S+motivation)
 
 </div>
 
@@ -22,7 +28,7 @@ Fun fact:     My CI/CD pipeline reviews my code security before I do
 
 ## 🌐 Socials
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-maximilien--ilic.fr-1793D1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://maximilien-ilic.fr)
+[![Portfolio](https://img.shields.io/badge/Portfolio-maximilien--ilic.fr-BE1E4C?style=for-the-badge&logo=googlechrome&logoColor=white)](https://maximilien-ilic.fr)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/maximilien-ilic-12a94036b/)
 [![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:maximilien.ilic@gmail.com)
 
@@ -34,6 +40,21 @@ securing:  every PR with an automated audit pipeline (n8n + Claude API)
 breaking:  XSS, CSRF and SQL injection... in controlled environments only 🔒
 learning:  always. That's the whole point.
 ```
+
+## 📈 Market Data
+
+<div align="center">
+
+<img src="./assets/holdings.svg" alt="Holdings: my repositories" width="840">
+
+<!-- HOLDINGS:START -->
+<!-- HOLDINGS:END -->
+
+<img src="./assets/sectors.svg" alt="Sector allocation: my languages" width="840">
+
+<img src="./assets/volume.svg" alt="Volume: contributions over 26 weeks" width="840">
+
+</div>
 
 ## 💻 Tech Stack
 
@@ -80,14 +101,10 @@ learning:  always. That's the whole point.
 ![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)
 ![WordPress](https://img.shields.io/badge/WordPress-117AC9?style=for-the-badge&logo=wordpress&logoColor=white)
 
-## 📊 GitHub Stats
-
-![](https://github-readme-stats.vercel.app/api?username=maximilien-ilic&theme=tokyonight&hide_border=false&include_all_commits=false&count_private=true)<br/>
-![](https://nirzak-streak-stats.vercel.app/?user=maximilien-ilic&theme=tokyonight&hide_border=false)<br/>
-![](https://github-readme-stats.vercel.app/api/top-langs/?username=maximilien-ilic&theme=tokyonight&hide_border=false&include_all_commits=false&count_private=true&layout=compact)
-
+## 🧩 LeetCode
 
 ![LeetCode Stats](https://leetcard.jacoblin.cool/maximilien-ilic?theme=unicorn&font=Fira%20Sans%20Condensed)
+
 ---
 
 <div align="center">
@@ -96,6 +113,6 @@ learning:  always. That's the whole point.
 └─$ echo "Thanks for stopping by. Feel free to reach out!"
 ```
 
-![Profile Views](https://komarev.com/ghpvc/?username=maximilien-ilic&color=1793D1&style=flat-square)
+![Profile Views](https://komarev.com/ghpvc/?username=maximilien-ilic&color=BE1E4C&style=flat-square)
 
 </div>
