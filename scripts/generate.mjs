@@ -7,8 +7,35 @@ import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
 const LOGIN = process.env.GH_LOGIN || process.argv[2];
 const TOKEN = process.env.GH_TOKEN;
-// Affiché si ta bio GitHub est vide
-const TAGLINE = 'Full Stack Developer · Backend · Cybersecurity · DevSecOps. Arch user (btw). Open to apprenticeship from September 2026.';
+// ── Contenu éditable des cartes statiques ─────────────────────────────────
+// Bio de la carte profil (prioritaire sur la bio GitHub ; mettre '' pour reprendre celle de GitHub)
+const BIO = 'B3 student at IIM Digital School · Full Stack & DevSecOps. Open to apprenticeship from September 2026.';
+
+const WHOAMI = [
+  ['OS', 'Arch Linux x86_64 (btw)'], ['DE', 'KDE Plasma 6'],
+  ['ROLE', 'Full Stack Developer'], ['SCHOOL', 'IIM Digital School · B3 (2024 → 2027)'],
+  ['FOCUS', 'Backend · Cybersecurity · DevSecOps'], ['STATUS', 'Open to apprenticeship · Sept 2026'],
+];
+const WHOAMI_WIDE = [
+  ['MISSION', 'Building secure apps and automating everything else'],
+  ['FUN FACT', 'My CI/CD pipeline reviews my code security before I do'],
+];
+
+const CURRENTLY = [
+  ['BUILDING', 'a full stack digital health platform (React · NestJS · Prisma · Stripe Connect)'],
+  ['SECURING', 'every PR with an automated audit pipeline (n8n + Claude API)'],
+  ['BREAKING', 'XSS, CSRF and SQL injection... in controlled environments only'],
+  ['LEARNING', "always. That's the whole point."],
+];
+
+const STACK = [
+  ['LANGUAGES', [['TypeScript', '#3178C6'], ['JavaScript', '#F7DF1E'], ['Python', '#3670A0'], ['PHP', '#777BB4'], ['SQL', '#4479A1'], ['HTML5', '#E34F26']]],
+  ['FRAMEWORKS', [['NestJS', '#E0234E'], ['Next.js', '#F0F6FC'], ['React', '#61DAFB'], ['FastAPI', '#009688'], ['Vue.js', '#4FC08D'], ['Symfony', '#F0F6FC'], ['Node.js', '#6DA55F']]],
+  ['DATA', [['PostgreSQL', '#336791'], ['Prisma', '#5A67D8'], ['MySQL', '#4479A1'], ['Supabase', '#3ECF8E']]],
+  ['CLOUD & DEVOPS', [['AWS', '#FF9900'], ['Docker', '#2496ED'], ['Arch Linux', '#1793D1'], ['Nginx', '#009639'], ['n8n', '#EA4B71'], ['GitHub Actions', '#2088FF']]],
+  ['SECURITY', [['JWT RS256', '#D63AFF'], ['Stripe Connect', '#635BFF'], ['RGPD', '#2F6BFF'], ['Claude API', '#D97757']]],
+  ['TOOLS', [['Git', '#F05033'], ['GitHub', '#F0F6FC'], ['Figma', '#F24E1E'], ['WordPress', '#21759B']]],
+];
 const OUT = 'assets';
 const README = 'README.md';
 
@@ -37,8 +64,13 @@ const svg = (w, h, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg"
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${C.bg}" stroke="${C.border}"/>
 ${body}</svg>`;
 
-const header = (title, w) => `<text x="32" y="40" class="mono" font-size="11" font-weight="700" letter-spacing="2" fill="${C.accent}">▲ ${esc(title)}</text>
+const header = (title, w, right = '') => `<text x="32" y="40" class="mono" font-size="11" font-weight="700" letter-spacing="2" fill="${C.accent}">▲ ${esc(title)}</text>${right}
 <line x1="0" y1="62" x2="${w}" y2="62" stroke="${C.border}"/>`;
+
+// Point qui « pulse » (animation CSS) : indicateur LIVE / statut ouvert
+const PULSE = `<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.6s ease-in-out infinite}</style>`;
+const live = (x, y, label) => `<circle class="pulse" cx="${x}" cy="${y}" r="4" fill="${C.accent}"/>`
+  + `<text x="${x + 10}" y="${y + 4}" class="mono" font-size="11" font-weight="700" letter-spacing="2" fill="${C.accent}">${esc(label)}</text>`;
 
 const ABBR = { TypeScript: 'TS', JavaScript: 'JS', Python: 'PY', HTML: 'H5', CSS: 'CS', SCSS: 'SC', Vue: 'V', Shell: 'SH', Go: 'GO', Rust: 'RS', Java: 'JV', 'C++': 'C+', 'C#': 'C#', PHP: 'PH', Markdown: 'MD', Dockerfile: 'DK', HCL: 'TF', Svelte: 'SV', Kotlin: 'KT', Dart: 'DT', Ruby: 'RB', Lua: 'LU', C: 'C' };
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -160,7 +192,7 @@ function model(u) {
   }));
 
   return {
-    login: u.login, name: u.name, bio: u.bio || TAGLINE, location: u.location, company: u.company, avatar: u.avatar,
+    login: u.login, name: u.name, bio: BIO || u.bio, location: u.location, company: u.company, avatar: u.avatar,
     followers: u.followers.totalCount, repoCount: u.repositories.totalCount,
     price: now, change, candles, weekly: last26.map((w) => sum(w.map((d) => d.contributionCount))),
     heat: last26, streak, best, yearTotal, sectors, repos, updated: lastDate,
@@ -308,6 +340,58 @@ function volumeCard(d) {
   return svg(W, H, b);
 }
 
+// ── Carte 6 : whoami → « fondamentaux » de l'action ───────────────────────
+function whoamiCard() {
+  const W = 840, top = 90, RH = 58;
+  const rows = Math.ceil(WHOAMI.length / 2);
+  const wideY = top + rows * RH + 6;
+  const H = wideY + WHOAMI_WIDE.length * RH + 6;
+  let b = header('FUNDAMENTALS · $ WHOAMI', W);
+  const cell = (x, y, label, value, accent) => `<text x="${x}" y="${y}" class="mono" font-size="11" letter-spacing="1" fill="${C.muted}">${esc(label)}</text>`
+    + (accent ? live(x + 4, y + 20, '') : '')
+    + `<text x="${x + (accent ? 16 : 0)}" y="${y + 25}" class="sans" font-size="16" font-weight="700" fill="${accent ? C.accent : C.text}">${esc(value)}</text>`;
+  WHOAMI.forEach(([l, v], i) => { b += cell(32 + (i % 2) * 404, top + Math.floor(i / 2) * RH, l, v, l === 'STATUS'); });
+  b += `<line x1="32" x2="${W - 32}" y1="${wideY - 16}" y2="${wideY - 16}" stroke="${C.border}"/>`;
+  WHOAMI_WIDE.forEach(([l, v], i) => { b += cell(32, wideY + 8 + i * RH, l, v, false); });
+  return svg(W, H, b, PULSE);
+}
+
+// ── Carte 7 : currently → fil d'actualité ─────────────────────────────────
+function currentlyCard() {
+  const W = 840, RH = 48, top = 70;
+  const H = top + CURRENTLY.length * RH + 14;
+  let b = header('MARKET NEWS · CURRENTLY', W, live(W - 80, 36, 'LIVE'));
+  CURRENTLY.forEach(([tag, text], i) => {
+    const yc = top + i * RH + RH / 2;
+    if (i) b += `<line x1="32" x2="${W - 32}" y1="${top + i * RH}" y2="${top + i * RH}" stroke="${C.border}"/>`;
+    b += `<rect x="32" y="${yc - 12}" width="104" height="24" rx="12" fill="${C.accent}" fill-opacity="0.12" stroke="${C.accent}" stroke-opacity="0.5"/>`
+      + `<text x="84" y="${yc + 4}" text-anchor="middle" class="mono" font-size="10" font-weight="700" letter-spacing="1" fill="${C.accent}">${esc(tag)}</text>`
+      + `<text x="156" y="${yc + 5}" class="sans" font-size="15" fill="${C.soft}">${esc(text)}</text>`;
+  });
+  return svg(W, H, b, PULSE);
+}
+
+// ── Carte 8 : stack technique → classes d'actifs ──────────────────────────
+function stackCard() {
+  const W = 840, x0 = 210, xMax = W - 32, CH = 28, GAP = 8;
+  let y = 84, b = '';
+  STACK.forEach(([cat, items], ci) => {
+    if (ci) b += `<line x1="32" x2="${W - 32}" y1="${y - 10}" y2="${y - 10}" stroke="${C.border}"/>`;
+    b += `<text x="32" y="${y + 18}" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="${C.muted}">${esc(cat)}</text>`;
+    let x = x0;
+    for (const [name, color] of items) {
+      const w = 32 + name.length * 7; // largeur estimée (13px)
+      if (x + w > xMax) { x = x0; y += CH + GAP; }
+      b += `<rect x="${x}" y="${y}" width="${w}" height="${CH}" rx="6" fill="${C.empty}" stroke="${C.border}"/>`
+        + `<circle cx="${x + 14}" cy="${y + CH / 2}" r="4.5" fill="${color}"/>`
+        + `<text x="${x + 26}" y="${y + 18.5}" class="sans" font-size="13" font-weight="600" fill="${C.text}">${esc(name)}</text>`;
+      x += w + GAP;
+    }
+    y += CH + 20;
+  });
+  return svg(W, y + 4, header('TECH STACK · ASSET CLASSES', W) + b);
+}
+
 // ── Liens cliquables sous les holdings (une image SVG n'est pas cliquable) ─
 async function updateReadme(d) {
   let md;
@@ -326,6 +410,9 @@ await Promise.all([
   writeFile(`${OUT}/holdings.svg`, holdingsCard(d)),
   writeFile(`${OUT}/sectors.svg`, sectorsCard(d)),
   writeFile(`${OUT}/volume.svg`, volumeCard(d)),
+  writeFile(`${OUT}/whoami.svg`, whoamiCard()),
+  writeFile(`${OUT}/currently.svg`, currentlyCard()),
+  writeFile(`${OUT}/stack.svg`, stackCard()),
 ]);
 await updateReadme(d);
 console.log(`✔ cartes générées pour ${d.login} — prix $${d.price}, ${d.change.toFixed(1)}% sur 4 semaines`);

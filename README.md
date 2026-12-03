@@ -10,38 +10,17 @@
 
 </div>
 
-## $ whoami
-
-```bash
-┌──(maximilien㉿arch)-[~]
-└─$ neofetch
-
-OS:           Arch Linux x86_64 (btw)
-DE:           KDE Plasma 6
-Role:         Full Stack Developer
-School:       IIM Digital School (2024 → 2027)
-Focus:        Backend · Cybersecurity · DevSecOps
-Mission:      Building secure apps and automating everything else
-Status:       Open to apprenticeship starting September 2026
-Fun fact:     My CI/CD pipeline reviews my code security before I do
-```
-
-## 🌐 Socials
+<div align="center">
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-maximilien--ilic.fr-BE1E4C?style=for-the-badge&logo=googlechrome&logoColor=white)](https://maximilien-ilic.fr)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/maximilien-ilic-12a94036b/)
 [![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:maximilien.ilic@gmail.com)
 
-## ⚡ Currently
+<img src="./assets/whoami.svg" alt="Fundamentals: whoami" width="840">
 
-```yaml
-building:  a full stack digital health platform (React · NestJS · Prisma · Stripe Connect)
-securing:  every PR with an automated audit pipeline (n8n + Claude API)
-breaking:  XSS, CSRF and SQL injection... in controlled environments only 🔒
-learning:  always. That's the whole point.
-```
+<img src="./assets/currently.svg" alt="Market news: what I'm currently doing" width="840">
 
-## 📈 Market Data
+</div>
 
 <div align="center">
 
@@ -57,54 +36,17 @@ learning:  always. That's the whole point.
 
 </div>
 
-## 💻 Tech Stack
+<div align="center">
 
-### Languages
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)
-![Python](https://img.shields.io/badge/Python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
-![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge&logo=postgresql&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+<img src="./assets/stack.svg" alt="Tech stack: TypeScript, JavaScript, Python, PHP, SQL, HTML5, NestJS, Next.js, React, FastAPI, Vue.js, Symfony, Node.js, PostgreSQL, Prisma, MySQL, Supabase, AWS, Docker, Arch Linux, Nginx, n8n, GitHub Actions, JWT, Stripe Connect, RGPD, Claude API, Git, GitHub, Figma, WordPress" width="840">
 
-### Backend & Frameworks
-![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
-![Next JS](https://img.shields.io/badge/Next.js-black?style=for-the-badge&logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/React-20232a?style=for-the-badge&logo=react&logoColor=61DAFB)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Vue.js](https://img.shields.io/badge/Vue.js-35495e?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D)
-![Symfony](https://img.shields.io/badge/Symfony-black?style=for-the-badge&logo=symfony&logoColor=white)
-![NodeJS](https://img.shields.io/badge/Node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
+</div>
 
-### Databases & ORM
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-
-### Cloud & DevOps
-![AWS](https://img.shields.io/badge/AWS_S3-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Arch](https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
-![n8n](https://img.shields.io/badge/n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-
-### Security & Payments
-![JWT](https://img.shields.io/badge/JWT_RS256-black?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-![Stripe](https://img.shields.io/badge/Stripe_Connect-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
-![GDPR](https://img.shields.io/badge/RGPD-003399?style=for-the-badge&logo=europeanunion&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude_API-D97757?style=for-the-badge&logo=claude&logoColor=white)
-
-### Tools
-![Git](https://img.shields.io/badge/Git-F05033?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-121011?style=for-the-badge&logo=github&logoColor=white)
-![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)
-![WordPress](https://img.shields.io/badge/WordPress-117AC9?style=for-the-badge&logo=wordpress&logoColor=white)
-
-## 🧩 LeetCode
+<div align="center">
 
 ![LeetCode Stats](https://leetcard.jacoblin.cool/maximilien-ilic?theme=unicorn&font=Fira%20Sans%20Condensed)
+
+</div>
 
 ---
 
