@@ -371,7 +371,7 @@ function sectorsCard(d) {
   rows.forEach((l, i) => {
     const yc = top + i * RH;
     b += langIcon(290, yc - 11, l, 22)
-      + `<text x="322" y="${yc + 5}" class="sans" font-size="15" font-weight="700" fill="${C.text}">${esc(l.name)}</text>`
+      + `<text x="322" y="${yc + 5}" class="sans" font-size="15" font-weight="700" fill="${C.text}">${esc(trunc(l.name.replace(' Notebook', ''), 15))}</text>`
       + `<text x="500" y="${yc + 5}" text-anchor="end" class="mono" font-size="11" fill="${C.muted}">${l.langs ? `${l.langs} langs` : `${l.repos} repo${l.repos > 1 ? 's' : ''}`}</text>`
       + `<rect x="520" y="${yc - 4}" width="210" height="8" rx="4" fill="${C.empty}"/>`
       + `<rect x="520" y="${yc - 4}" width="${Math.max((210 * l.pct) / max, 8)}" height="8" rx="4" fill="${l.color || C.quiet}"/>`
