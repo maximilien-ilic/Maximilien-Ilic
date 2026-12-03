@@ -17,21 +17,22 @@ const WHOAMI = [
   ['FOCUS', 'Backend · Cybersecurity · DevSecOps'], ['STATUS', 'Open to apprenticeship · Sept 2026'],
 ];
 const WHOAMI_WIDE = [
-  ['MISSION', 'Building secure apps and automating everything else'],
+  ['MISSION', 'Building Workflow Ultimate: my Git worktrees and AI agents in one desktop app'],
+  ['WORKFLOW', 'Arch + KDE Plasma · fish · Claude Code & Codex running side by side in Git worktrees'],
   ['FUN FACT', 'My CI/CD pipeline reviews my code security before I do'],
 ];
 
 const CURRENTLY = [
-  ['BUILDING', 'a full stack digital health platform (React · NestJS · Prisma · Stripe Connect)'],
+  ['BUILDING', 'Workflow Ultimate, a KDE desktop app for Git worktrees + Claude Code & Codex'],
   ['SECURING', 'every PR with an automated audit pipeline (n8n + Claude API)'],
   ['BREAKING', 'XSS, CSRF and SQL injection... in controlled environments only'],
   ['LEARNING', "always. That's the whole point."],
 ];
 
 const STACK = [
-  ['LANGUAGES', [['TypeScript', '#3178C6'], ['JavaScript', '#F7DF1E'], ['Python', '#3670A0'], ['PHP', '#777BB4'], ['SQL', '#4479A1'], ['HTML5', '#E34F26']]],
+  ['LANGUAGES', [['TypeScript', '#3178C6'], ['JavaScript', '#F7DF1E'], ['Python', '#4B8BBE'], ['PHP', '#777BB4'], ['SQL', '#4479A1'], ['HTML5', '#E34F26']]],
   ['FRAMEWORKS', [['NestJS', '#E0234E'], ['Next.js', '#F0F6FC'], ['React', '#61DAFB'], ['FastAPI', '#009688'], ['Vue.js', '#4FC08D'], ['Symfony', '#F0F6FC'], ['Node.js', '#6DA55F']]],
-  ['DATA', [['PostgreSQL', '#336791'], ['Prisma', '#5A67D8'], ['MySQL', '#4479A1'], ['Supabase', '#3ECF8E']]],
+  ['DATA', [['PostgreSQL', '#4F8EC9'], ['Prisma', '#5A67D8'], ['MySQL', '#4479A1'], ['Supabase', '#3ECF8E']]],
   ['CLOUD & DEVOPS', [['AWS', '#FF9900'], ['Docker', '#2496ED'], ['Arch Linux', '#1793D1'], ['Nginx', '#009639'], ['n8n', '#EA4B71'], ['GitHub Actions', '#2088FF']]],
   ['SECURITY', [['JWT RS256', '#D63AFF'], ['Stripe Connect', '#635BFF'], ['RGPD', '#2F6BFF'], ['Claude API', '#D97757']]],
   ['TOOLS', [['Git', '#F05033'], ['GitHub', '#F0F6FC'], ['Figma', '#F24E1E'], ['WordPress', '#21759B']]],
@@ -42,9 +43,9 @@ const README = 'README.md';
 // ── Palette ───────────────────────────────────────────────────────────────
 // accent = identité visuelle ; up/down = codes couleur de la bourse (graphique uniquement)
 const C = {
-  accent: '#BE1E4C', // contours, titres de section, statut « active », heatmap
-  up: '#3FB950',     // bougie haussière
-  down: '#F85149',   // bougie baissière
+  accent: '#BE1E4C', // identité : contours, titres de section, heatmap
+  up: '#3FB950',     // marché : hausse (vert)
+  down: '#BE1E4C',   // marché : baisse (cherry)
   quiet: '#6E7681',  // dépôt inactif
   bg: '#0D1117', border: '#262C36', grid: '#1C222B', strip: '#111722',
   text: '#F0F6FC', soft: '#C9D1D9', muted: '#8B949E', bar: '#3A404A', empty: '#161B22',
@@ -59,6 +60,19 @@ const STYLE = `<style>
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 const k = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K` : String(n));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
+const money = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const arrow = (pct) => `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%`;
+const trunc = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+
+// Hasard « déterministe » : la même chaîne donne toujours le même nombre.
+// Résultat : le graphique bouge comme un marché, mais un jour passé ne change plus d'un run à l'autre.
+const hash = (str) => {
+  let h = 2166136261;
+  for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+};
+const gauss = (str) => Math.sqrt(-2 * Math.log(hash(str + '#u') || 1e-9)) * Math.cos(2 * Math.PI * hash(str + '#v'));
 
 const svg = (w, h, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${STYLE}${extra}
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${C.bg}" stroke="${C.border}"/>
@@ -110,7 +124,7 @@ const QUERY = `query($login:String!,$from:DateTime!,$to:DateTime!){
     followers{totalCount}
     repositories(ownerAffiliations:OWNER,privacy:PUBLIC){totalCount}
     top:repositories(first:30,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){
-      nodes{ name url stargazerCount pushedAt primaryLanguage{name color}
+      nodes{ name description url stargazerCount pushedAt primaryLanguage{name color}
         defaultBranchRef{target{... on Commit{history{totalCount}}}} }
     }
     all:repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
@@ -142,28 +156,32 @@ async function load() {
   return user;
 }
 
-// ── Transformation : contributions → « cours de bourse » ──────────────────
+// ── Transformation : contributions → « marché » ───────────────────────────
 function model(u) {
   const weeks = u.contributionsCollection.contributionCalendar.weeks;
   const days = weeks.flatMap((w) => w.contributionDays);
   const counts = days.map((d) => d.contributionCount);
   const n = counts.length;
+  const lastDate = days[n - 1].date;
 
-  // Prix du jour i = contributions sur les 30 jours glissants qui finissent en i
-  const price = (i) => sum(counts.slice(Math.max(0, i - 29), i + 1));
-
-  // Bougie : ouverture = prix de la veille, clôture = prix du jour.
-  // Dans la journée, le prix gagne les contributions du jour et perd celles d'il y a 30 jours :
-  // la mèche haute = « tout ajouté », la mèche basse = « tout retiré ».
-  const candles = [];
-  for (let i = n - 30; i < n; i++) {
-    const open = price(i - 1);
-    candles.push({ open, close: price(i), high: open + counts[i], low: open - (counts[i - 30] ?? 0) });
-  }
-
-  const now = price(n - 1);
-  const before = price(n - 29); // il y a 4 semaines
-  const change = before ? ((now - before) / before) * 100 : 0;
+  // Indice fictif « piloté » par tes contributions :
+  // chaque jour, le rendement = tendance (jour plus actif que d'habitude → hausse) + bruit de marché.
+  const median = [...counts].sort((a, b) => a - b)[Math.floor(n / 2)];
+  const sd = Math.sqrt(sum(counts.map((c) => (c - median) ** 2)) / n) || 1;
+  let close = 100;
+  const series = days.map((d, i) => {
+    const open = close;
+    const r = 0.018 * Math.tanh((counts[i] - median) / sd) + 0.022 * gauss(d.date);
+    close = Math.max(open * (1 + r), 1);
+    return {
+      open, close,
+      high: Math.max(open, close) * (1 + Math.abs(gauss(d.date + 'h')) * 0.009),
+      low: Math.min(open, close) * (1 - Math.abs(gauss(d.date + 'l')) * 0.009),
+    };
+  });
+  const candles = series.slice(-30);
+  const price = series[n - 1].close;
+  const change = (price / series[n - 29].close - 1) * 100;
 
   const last26 = weeks.slice(-26).map((w) => w.contributionDays);
 
@@ -171,30 +189,43 @@ function model(u) {
   for (let i = counts[n - 1] ? n - 1 : n - 2; i >= 0 && counts[i] > 0; i--) streak++;
   let best = 0, run = 0;
   for (const c of counts) { run = c ? run + 1 : 0; best = Math.max(best, run); }
-
-  const lastDate = days[n - 1].date;
   const yearTotal = sum(days.filter((d) => d.date.startsWith(lastDate.slice(0, 4))).map((d) => d.contributionCount));
 
-  const bytes = {};
+  // Secteurs : octets de code par langage + nombre de dépôts qui l'utilisent
+  const langs = {};
   for (const r of u.all.nodes) for (const e of r.languages.edges) {
-    (bytes[e.node.name] ??= { name: e.node.name, color: e.node.color, size: 0 }).size += e.size;
+    const l = (langs[e.node.name] ??= { name: e.node.name, color: e.node.color, size: 0, repos: 0 });
+    l.size += e.size; l.repos++;
   }
-  const total = sum(Object.values(bytes).map((l) => l.size)) || 1;
-  const sectors = Object.values(bytes).sort((a, b) => b.size - a.size).slice(0, 5).map((l) => ({ ...l, pct: (l.size / total) * 100 }));
+  const total = sum(Object.values(langs).map((l) => l.size)) || 1;
+  const sorted = Object.values(langs).sort((a, b) => b.size - a.size);
+  const sectors = sorted.slice(0, 6).map((l) => ({ ...l, pct: (l.size / total) * 100 }));
+  const rest = sum(sorted.slice(6).map((l) => l.size));
+  if (rest) sectors.push({ name: 'Other', color: C.quiet, size: rest, langs: sorted.length - 6, pct: (rest / total) * 100 });
 
+  // Holdings : prix fictif (taille du dépôt) + variation du jour (bruit, biaisé par l'activité)
   const cutoff = new Date(lastDate) - 30 * 864e5;
-  // Tri : étoiles d'abord, puis activité la plus récente (utile tant que les étoiles sont rares)
-  const repos = u.top.nodes.filter((r) => r.name.toLowerCase() !== u.login.toLowerCase()).sort((a, b) => b.stargazerCount - a.stargazerCount || new Date(b.pushedAt) - new Date(a.pushedAt)).slice(0, 8).map((r) => ({
-    name: r.name, url: r.url, stars: r.stargazerCount, lang: r.primaryLanguage,
-    commits: r.defaultBranchRef?.target?.history?.totalCount ?? 0,
-    active: new Date(r.pushedAt) > cutoff,
-    symbol: r.name.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5),
-  }));
+  const repos = u.top.nodes
+    .filter((r) => r.name.toLowerCase() !== u.login.toLowerCase())
+    .sort((a, b) => b.stargazerCount - a.stargazerCount || new Date(b.pushedAt) - new Date(a.pushedAt))
+    .slice(0, 8)
+    .map((r) => {
+      const commits = r.defaultBranchRef?.target?.history?.totalCount ?? 0;
+      const active = new Date(r.pushedAt) > cutoff;
+      const chg = 2.6 * gauss(r.name + lastDate) + (active ? 0.9 : -1.4);
+      return {
+        name: r.name, url: r.url, stars: r.stargazerCount, lang: r.primaryLanguage, commits, active,
+        desc: r.description || `${r.primaryLanguage?.name || 'Code'} repository`,
+        symbol: r.name.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5),
+        price: (18 + commits * 0.85 + r.stargazerCount * 15) * (1 + 0.08 * gauss(r.name)) * (1 + chg / 100),
+        chg,
+      };
+    });
 
   return {
     login: u.login, name: u.name, bio: BIO || u.bio, location: u.location, company: u.company, avatar: u.avatar,
     followers: u.followers.totalCount, repoCount: u.repositories.totalCount,
-    price: now, change, candles, weekly: last26.map((w) => sum(w.map((d) => d.contributionCount))),
+    price, change, candles, weekly: last26.map((w) => sum(w.map((d) => d.contributionCount))),
     heat: last26, streak, best, yearTotal, sectors, repos, updated: lastDate,
   };
 }
@@ -215,17 +246,20 @@ function tickerCard(d) {
     + `<rect x="${badgeX}" y="38" width="${badgeW}" height="24" rx="12" fill="${C.accent}" fill-opacity="0.12" stroke="${C.accent}" stroke-opacity="0.5"/>`
     + langIcon(badgeX + 8, 43, d.sectors[0], 14)
     + `<text x="${badgeX + 28}" y="54" class="mono" font-size="10" font-weight="700" letter-spacing="1" fill="${C.accent}">${esc(badgeText)}</text>`
-    + `<text x="84" y="80" class="sans" font-size="12" fill="${C.muted}">${esc(d.name || d.login)} · GitHub · price = contributions in the last 30 days</text>`
-    + `<text x="${W - P}" y="58" text-anchor="end" class="sans" font-size="30" font-weight="800" fill="${C.text}">$${d.price.toFixed(2)}</text>`
-    + `<text x="${W - P}" y="80" text-anchor="end" class="mono" font-size="12" fill="${up ? C.up : C.down}">${up ? '▲' : '▼'} ${Math.abs(d.change).toFixed(1)}% · 4 weeks</text>`;
+    + `<text x="84" y="80" class="sans" font-size="12" fill="${C.muted}">${esc(d.name || d.login)} · GitHub · index driven by my daily contributions</text>`
+    + `<text x="${W - P}" y="58" text-anchor="end" class="sans" font-size="30" font-weight="800" fill="${C.text}">${money(d.price)}</text>`
+    + `<text x="${W - P}" y="80" text-anchor="end" class="mono" font-size="12" font-weight="700" fill="${up ? C.up : C.down}">${arrow(d.change)} · 4 weeks</text>`;
 
-  // Chandeliers
+  // Chandeliers : vert = clôture au-dessus de l'ouverture, cherry = en dessous
   const x0 = P, cw = W - 2 * P, y0 = 100, ch = 196;
   const hi = Math.max(...d.candles.map((c) => c.high));
   const lo = Math.min(...d.candles.map((c) => c.low));
   const pad = (hi - lo) * 0.08 || 1;
   const y = (v) => y0 + ch - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * ch;
-  for (let i = 0; i <= 4; i++) b += `<line x1="${x0}" x2="${x0 + cw}" y1="${y0 + (i * ch) / 4}" y2="${y0 + (i * ch) / 4}" stroke="${C.grid}"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const gy = y0 + (i * ch) / 4;
+    b += `<line x1="${x0}" x2="${x0 + cw}" y1="${gy}" y2="${gy}" stroke="${C.grid}"/>`;
+  }
   const slot = cw / d.candles.length, bw = slot * 0.6;
   d.candles.forEach((c, i) => {
     const x = x0 + slot * i + slot / 2;
@@ -235,27 +269,32 @@ function tickerCard(d) {
     b += `<line x1="${x}" x2="${x}" y1="${y(c.high)}" y2="${y(c.low)}" stroke="${color}" stroke-width="1.5"/>`
       + `<rect x="${x - bw / 2}" y="${(top + bot) / 2 - h / 2}" width="${bw}" height="${h}" rx="1.5" fill="${color}"/>`;
   });
+  // Ligne pointillée du dernier prix, comme sur une plateforme de trading
+  const lastY = y(d.candles.at(-1).close);
+  b += `<line x1="${x0}" x2="${x0 + cw}" y1="${lastY}" y2="${lastY}" stroke="${up ? C.up : C.down}" stroke-opacity="0.5" stroke-dasharray="3 4"/>`;
 
-  // Volume hebdo
+  // Volume hebdo (vraies contributions), coloré selon la semaine précédente
   const vy = 312, vh = 64, vmax = Math.max(...d.weekly, 1), vs = cw / d.weekly.length;
   d.weekly.forEach((v, i) => {
     const h = Math.max((v / vmax) * vh, 2);
-    b += `<rect x="${x0 + vs * i + vs * 0.2}" y="${vy + vh - h}" width="${vs * 0.6}" height="${h}" fill="${C.bar}"/>`;
+    const color = i && v < d.weekly[i - 1] ? C.down : C.up;
+    b += `<rect x="${x0 + vs * i + vs * 0.2}" y="${vy + vh - h}" width="${vs * 0.6}" height="${h}" rx="1" fill="${color}" fill-opacity="0.45"/>`;
   });
   b += `<line x1="${x0}" x2="${x0 + cw}" y1="${vy + vh}" y2="${vy + vh}" stroke="${C.grid}"/>`
     + `<text x="${x0}" y="${vy + vh + 18}" class="mono" font-size="10" fill="${C.muted}">volume = contributions per week · last 26 weeks</text>`
     + `<text x="${x0 + cw}" y="${vy + vh + 18}" text-anchor="end" class="mono" font-size="10" fill="${C.muted}">updated ${d.updated}</text>`;
 
-  // Bandeau défilant (animation CSS : elle fonctionne dans un SVG affiché en <img>)
+  // Bandeau défilant façon bandeau boursier (animation CSS, fonctionne dans un <img>)
   const sy = 436;
   let seq = '', off = 0;
   for (const r of d.repos) {
-    const label = `${r.name.toUpperCase()} ★${k(r.stars)}`;
+    const label = `${r.name.toUpperCase()} ${money(r.price)}`;
     const tw = label.length * 7.3;
+    const chg = arrow(r.chg).replace(' ', '');
     seq += langIcon(off, sy - 8, r.lang, 16)
       + `<text x="${off + 24}" y="${sy + 4}" class="mono" font-size="12" font-weight="700" fill="${C.text}">${esc(label)}</text>`
-      + `<text x="${off + 32 + tw}" y="${sy + 4}" class="mono" font-size="11" fill="${r.active ? C.up : C.quiet}">${r.active ? '▲' : '■'}</text>`;
-    off += 24 + tw + 8 + 12 + 36;
+      + `<text x="${off + 32 + tw}" y="${sy + 4}" class="mono" font-size="12" font-weight="700" fill="${r.chg >= 0 ? C.up : C.down}">${chg}</text>`;
+    off += 32 + tw + chg.length * 7.3 + 40;
   }
   const L = off || W;
   let strip = '';
@@ -283,39 +322,60 @@ function profileCard(d) {
   return svg(W, H, b);
 }
 
-// ── Carte 3 : holdings (dépôts les plus étoilés) ──────────────────────────
+// ── Carte 3 : holdings (dépôts) avec cours fictif ─────────────────────────
 function holdingsCard(d) {
-  const W = 840, rows = d.repos.slice(0, 6), RH = 46, top = 72;
-  const H = top + Math.max(rows.length, 1) * RH + 14;
-  let b = header('HOLDINGS', W);
-  if (!rows.length) b += `<text x="32" y="${top + 28}" class="mono" font-size="12" fill="${C.muted}">no public repositories yet</text>`;
+  const W = 840, rows = d.repos.slice(0, 6), RH = 60, top = 94;
+  const H = top + Math.max(rows.length, 1) * RH + 12;
+  const col = (x, label, anchor = 'start') => `<text x="${x}" y="82" text-anchor="${anchor}" class="mono" font-size="10" letter-spacing="1" fill="${C.muted}">${label}</text>`;
+  let b = header('HOLDINGS', W)
+    + col(32, 'SYMBOL') + col(146, 'COMPANY') + col(545, 'VOL', 'end') + col(615, 'STARS', 'end') + col(718, 'PRICE', 'end') + col(W - 32, 'CHG', 'end');
+  if (!rows.length) b += `<text x="32" y="${top + 30}" class="mono" font-size="12" fill="${C.muted}">no public repositories yet</text>`;
   rows.forEach((r, i) => {
-    const yc = top + i * RH + RH / 2;
-    const name = r.name.length > 30 ? r.name.slice(0, 29) + '…' : r.name;
-    if (i) b += `<line x1="32" x2="${W - 32}" y1="${top + i * RH}" y2="${top + i * RH}" stroke="${C.border}"/>`;
-    b += `<text x="32" y="${yc + 5}" class="mono" font-size="14" font-weight="700" fill="${C.text}">${esc(r.symbol)}</text>`
-      + langIcon(130, yc - 9, r.lang)
-      + `<text x="158" y="${yc + 5}" class="sans" font-size="15" fill="${C.soft}">${esc(name)}</text>`
-      + `<text x="560" y="${yc + 5}" text-anchor="end" class="mono" font-size="12" fill="${C.muted}">vol ${k(r.commits)}</text>`
-      + `<text x="680" y="${yc + 5}" text-anchor="end" class="sans" font-size="15" font-weight="700" fill="${C.text}">★ ${k(r.stars)}</text>`
-      + `<text x="${W - 32}" y="${yc + 5}" text-anchor="end" class="mono" font-size="12" font-weight="700" fill="${r.active ? C.accent : C.quiet}">${r.active ? '▲ active' : '▼ quiet'}</text>`;
+    const yt = top + i * RH, yc = yt + RH / 2;
+    const color = r.chg >= 0 ? C.up : C.down;
+    b += `<line x1="32" x2="${W - 32}" y1="${yt}" y2="${yt}" stroke="${C.border}"/>`
+      + `<text x="32" y="${yc + 5}" class="mono" font-size="13" font-weight="700" fill="${C.text}">$${esc(r.symbol)}</text>`
+      + langIcon(118, yc - 17, r.lang)
+      + `<text x="146" y="${yc - 3}" class="sans" font-size="15" font-weight="600" fill="${C.text}">${esc(trunc(r.name, 34))}</text>`
+      + `<text x="146" y="${yc + 16}" class="sans" font-size="12" fill="${C.muted}">${esc(trunc(r.desc, 52))}</text>`
+      + `<text x="545" y="${yc + 5}" text-anchor="end" class="mono" font-size="12" fill="${C.muted}">${k(r.commits)}</text>`
+      + `<text x="615" y="${yc + 5}" text-anchor="end" class="sans" font-size="14" font-weight="700" fill="${C.text}">★ ${k(r.stars)}</text>`
+      + `<text x="718" y="${yc + 5}" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="${C.text}">${money(r.price)}</text>`
+      + `<rect x="${W - 32 - 74}" y="${yc - 12}" width="74" height="24" rx="6" fill="${color}" fill-opacity="0.14"/>`
+      + `<text x="${W - 32 - 37}" y="${yc + 4}" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="${color}">${arrow(r.chg)}</text>`;
   });
   return svg(W, H, b);
 }
 
-// ── Carte 4 : répartition des langages ────────────────────────────────────
+// ── Carte 4 : répartition des langages (donut + légende) ──────────────────
 function sectorsCard(d) {
-  const W = 840, top = 98, RH = 38, rows = d.sectors;
-  const H = top + Math.max(rows.length - 1, 0) * RH + 36;
+  const W = 840, rows = d.sectors, RH = 36, top = 102;
+  const H = Math.max(top + Math.max(rows.length - 1, 0) * RH + 40, 300);
+  const cx = 150, cy = 62 + (H - 62) / 2, r = 70, sw = 22, circ = 2 * Math.PI * r;
+  let b = header('SECTOR ALLOCATION', W, `<text x="${W - 32}" y="40" text-anchor="end" class="mono" font-size="11" fill="${C.muted}">${rows.length} sectors · by bytes of code</text>`);
+
+  // Donut : un cercle par secteur, découpé avec stroke-dasharray et décalé avec stroke-dashoffset
+  b += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.empty}" stroke-width="${sw}"/>`;
+  let acc = 0;
+  for (const l of rows) {
+    const len = (l.pct / 100) * circ;
+    b += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color || C.quiet}" stroke-width="${sw}"
+      stroke-dasharray="${Math.max(len - 2, 0.5)} ${circ}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    acc += len;
+  }
+  if (rows[0]) b += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" class="sans" font-size="26" font-weight="800" fill="${C.text}">${Math.round(rows[0].pct)}%</text>`
+    + `<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="mono" font-size="10" letter-spacing="1" fill="${C.muted}">${esc(rows[0].name.toUpperCase())}</text>`;
+
+  // Légende
   const max = rows[0]?.pct || 1;
-  let b = header('SECTOR ALLOCATION', W);
   rows.forEach((l, i) => {
     const yc = top + i * RH;
-    b += langIcon(32, yc - 11, l, 22)
-      + `<text x="66" y="${yc + 5}" class="sans" font-size="15" font-weight="700" fill="${C.text}">${esc(l.name)}</text>`
-      + `<rect x="230" y="${yc - 6}" width="510" height="12" rx="6" fill="${C.bar}"/>`
-      + `<rect x="230" y="${yc - 6}" width="${Math.max((510 * l.pct) / max, 12)}" height="12" rx="6" fill="${l.color || C.accent}"/>`
-      + `<text x="${W - 32}" y="${yc + 5}" text-anchor="end" class="mono" font-size="12" fill="${C.muted}">${Math.round(l.pct)}%</text>`;
+    b += langIcon(290, yc - 11, l, 22)
+      + `<text x="322" y="${yc + 5}" class="sans" font-size="15" font-weight="700" fill="${C.text}">${esc(l.name)}</text>`
+      + `<text x="500" y="${yc + 5}" text-anchor="end" class="mono" font-size="11" fill="${C.muted}">${l.langs ? `${l.langs} langs` : `${l.repos} repo${l.repos > 1 ? 's' : ''}`}</text>`
+      + `<rect x="520" y="${yc - 4}" width="210" height="8" rx="4" fill="${C.empty}"/>`
+      + `<rect x="520" y="${yc - 4}" width="${Math.max((210 * l.pct) / max, 8)}" height="8" rx="4" fill="${l.color || C.quiet}"/>`
+      + `<text x="${W - 32}" y="${yc + 5}" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="${C.text}">${l.pct.toFixed(1)}%</text>`;
   });
   return svg(W, H, b);
 }
@@ -372,24 +432,24 @@ function currentlyCard() {
 }
 
 // ── Carte 8 : stack technique → classes d'actifs ──────────────────────────
+// Grille fixe de 4 colonnes : toutes les pastilles ont la même largeur, donc tout s'aligne.
 function stackCard() {
-  const W = 840, x0 = 210, xMax = W - 32, CH = 28, GAP = 8;
-  let y = 84, b = '';
+  const W = 840, x0 = 210, COLS = 4, CW = 140, CH = 30, GAP = 10;
+  let y = 88, b = '';
   STACK.forEach(([cat, items], ci) => {
-    if (ci) b += `<line x1="32" x2="${W - 32}" y1="${y - 10}" y2="${y - 10}" stroke="${C.border}"/>`;
-    b += `<text x="32" y="${y + 18}" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="${C.muted}">${esc(cat)}</text>`;
-    let x = x0;
-    for (const [name, color] of items) {
-      const w = 32 + name.length * 7; // largeur estimée (13px)
-      if (x + w > xMax) { x = x0; y += CH + GAP; }
-      b += `<rect x="${x}" y="${y}" width="${w}" height="${CH}" rx="6" fill="${C.empty}" stroke="${C.border}"/>`
-        + `<circle cx="${x + 14}" cy="${y + CH / 2}" r="4.5" fill="${color}"/>`
-        + `<text x="${x + 26}" y="${y + 18.5}" class="sans" font-size="13" font-weight="600" fill="${C.text}">${esc(name)}</text>`;
-      x += w + GAP;
-    }
-    y += CH + 20;
+    const rows = Math.ceil(items.length / COLS);
+    const blockH = rows * CH + (rows - 1) * GAP;
+    if (ci) b += `<line x1="32" x2="${W - 32}" y1="${y - 13}" y2="${y - 13}" stroke="${C.border}"/>`;
+    b += `<text x="32" y="${y + blockH / 2 + 4}" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="${C.muted}">${esc(cat)}</text>`;
+    items.forEach(([name, color], i) => {
+      const x = x0 + (i % COLS) * (CW + GAP), yy = y + Math.floor(i / COLS) * (CH + GAP);
+      b += `<rect x="${x}" y="${yy}" width="${CW}" height="${CH}" rx="7" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-opacity="0.65"/>`
+        + `<circle cx="${x + 15}" cy="${yy + CH / 2}" r="4.5" fill="${color}"/>`
+        + `<text x="${x + 28}" y="${yy + 19.5}" class="sans" font-size="13" font-weight="600" fill="${C.text}">${esc(name)}</text>`;
+    });
+    y += blockH + 26;
   });
-  return svg(W, y + 4, header('TECH STACK · ASSET CLASSES', W) + b);
+  return svg(W, y + 2, header('TECH STACK · ASSET CLASSES', W) + b);
 }
 
 // ── Liens cliquables sous les holdings (une image SVG n'est pas cliquable) ─
@@ -415,4 +475,4 @@ await Promise.all([
   writeFile(`${OUT}/stack.svg`, stackCard()),
 ]);
 await updateReadme(d);
-console.log(`✔ cartes générées pour ${d.login} — prix $${d.price}, ${d.change.toFixed(1)}% sur 4 semaines`);
+console.log(`✔ cartes générées pour ${d.login} — prix ${money(d.price)}, ${d.change.toFixed(1)}% sur 4 semaines`);
