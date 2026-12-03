@@ -152,7 +152,7 @@ function model(u) {
 
   const cutoff = new Date(lastDate) - 30 * 864e5;
   // Tri : étoiles d'abord, puis activité la plus récente (utile tant que les étoiles sont rares)
-  const repos = [...u.top.nodes].sort((a, b) => b.stargazerCount - a.stargazerCount || new Date(b.pushedAt) - new Date(a.pushedAt)).slice(0, 8).map((r) => ({
+  const repos = u.top.nodes.filter((r) => r.name.toLowerCase() !== u.login.toLowerCase()).sort((a, b) => b.stargazerCount - a.stargazerCount || new Date(b.pushedAt) - new Date(a.pushedAt)).slice(0, 8).map((r) => ({
     name: r.name, url: r.url, stars: r.stargazerCount, lang: r.primaryLanguage,
     commits: r.defaultBranchRef?.target?.history?.totalCount ?? 0,
     active: new Date(r.pushedAt) > cutoff,
