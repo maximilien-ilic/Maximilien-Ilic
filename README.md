@@ -27,7 +27,7 @@
 <img src="./assets/holdings.svg" alt="Holdings: my repositories" width="840">
 
 <!-- HOLDINGS:START -->
-<a href="https://github.com/maximilien-ilic/workflow-ultimate">workflow-ultimate</a> · <a href="https://github.com/maximilien-ilic/postule-it">postule-it</a> · <a href="https://github.com/maximilien-ilic/codearcheo">codearcheo</a> · <a href="https://github.com/maximilien-ilic/SneakersDock">SneakersDock</a> · <a href="https://github.com/maximilien-ilic/Portfolio">Portfolio</a> · <a href="https://github.com/maximilien-ilic/reverse-engineering-scuba-diving">reverse-engineering-scuba-diving</a>
+<a href="https://github.com/maximilien-ilic/workflow-ultimate">workflow-ultimate</a> · <a href="https://github.com/maximilien-ilic/Music-App">Music-App</a> · <a href="https://github.com/maximilien-ilic/postule-it">postule-it</a> · <a href="https://github.com/maximilien-ilic/codearcheo">codearcheo</a> · <a href="https://github.com/maximilien-ilic/SneakersDock">SneakersDock</a> · <a href="https://github.com/maximilien-ilic/Portfolio">Portfolio</a>
 <!-- HOLDINGS:END -->
 
 <br><br>
